@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalGlow — 100% Local LAN Control for Legacy Sengled Wi-Fi Bulbs</title>
+  <meta name="description" content="Fast, 100% local LAN control for legacy Sengled Wi-Fi bulbs on Android. No cloud, no account, no ads. Works even when your internet is down." />
+  <style>
+    :root {
+      --bg: #14100B;
+      --bg-elevated: #1D1710;
+      --bg-card: #221B13;
+      --bg-card-hover: #2A2117;
+      --border: #362A1E;
+      --border-amber: rgba(255, 185, 81, 0.38);
+      --text: #F7F1E8;
+      --text-muted: #B9AA98;
+      --text-soft: #8E7F6E;
+      --amber: #FFB951;
+      --amber-bright: #FFD27D;
+      --amber-deep: #E59624;
+      --green: #6EE7B7;
+      --green-bg: rgba(110, 231, 183, 0.1);
+      --red: #FCA5A5;
+      --red-bg: rgba(252, 165, 165, 0.1);
+      --radius: 16px;
+      --max-w: 1020px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(640px 380px at 50% -40px, rgba(255, 185, 81, 0.16), transparent 72%),
+        radial-gradient(480px 300px at 15% 18%, rgba(255, 168, 52, 0.08), transparent 70%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--amber); text-decoration: none; }
+    a:hover { color: var(--amber-bright); text-decoration: underline; }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(20, 16, 11, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(54, 42, 30, 0.7);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; color: var(--text); }
+    .brand .glow-word { color: var(--amber); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+    .nav-links a { color: var(--text-muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .lang-btn.active {
+      background: var(--amber);
+      color: #1A1208;
+    }
+
+    /* Language visibility */
+    body[data-lang="en"] .lang-zh { display: none !important; }
+    body[data-lang="zh"] .lang-en { display: none !important; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+    }
+
+    .hero-icon-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+    .hero-icon-wrap::before {
+      content: "";
+      position: absolute;
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 185, 81, 0.22);
+      box-shadow: 0 0 60px rgba(255, 185, 81, 0.18);
+      pointer-events: none;
+    }
+    .hero-icon-wrap::after {
+      content: "";
+      position: absolute;
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 185, 81, 0.2);
+      pointer-events: none;
+    }
+    .app-icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 42%, #FFF9DF 0%, #FFEFA8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 32px rgba(255, 185, 81, 0.25);
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      width: 36px;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--amber);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+    }
+    .hero h1 .glow-word { color: var(--amber); }
+
+    .hero-subtitle {
+      margin: 0 auto 24px;
+      max-width: 660px;
+      font-size: clamp(1.06rem, 2.2vw, 1.28rem);
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .hero-subtitle strong { color: var(--text); font-weight: 600; }
+
+    .badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: rgba(34, 27, 19, 0.9);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px rgba(255, 185, 81, 0.8);
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--amber) 0%, var(--amber-deep) 100%);
+      color: #1A1208;
+      box-shadow: 0 8px 24px rgba(255, 185, 81, 0.22);
+    }
+    .btn-primary:hover { color: #1A1208; filter: brightness(1.06); }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-amber);
+      color: var(--text);
+    }
+
+    .pkg-note {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+    .pkg-note code {
+      color: var(--text-muted);
+      background: var(--bg-card);
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    /* Sections */
+    section { padding: 40px 0; }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+    .section-head h2 {
+      margin: 0 0 6px;
+      font-size: clamp(1.4rem, 3vw, 1.8rem);
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    /* Features grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .card:hover {
+      border-color: var(--border-amber);
+      background: var(--bg-card-hover);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber);
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      color: var(--text);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+
+    /* Compatibility box */
+    .compat-box {
+      background: linear-gradient(180deg, rgba(34, 27, 19, 0.96) 0%, rgba(26, 20, 14, 0.96) 100%);
+      border: 1px solid var(--border-amber);
+      border-radius: var(--radius);
+      padding: 26px;
+    }
+
+    .compat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .compat-col {
+      background: rgba(20, 16, 11, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .compat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .compat-badge.yes { color: var(--green); background: var(--green-bg); }
+    .compat-badge.no { color: var(--red); background: var(--red-bg); }
+
+    .compat-col ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+    .compat-col li + li { margin-top: 6px; }
+    .compat-col strong { color: var(--text); }
+
+    .disclaimer-note {
+      margin: 16px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-soft);
+    }
+
+    /* Pricing comparison */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .plan {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plan.pro {
+      border-color: var(--border-amber);
+      background: linear-gradient(180deg, rgba(44, 33, 20, 0.92) 0%, rgba(30, 23, 16, 0.98) 100%);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .plan-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .plan h3 { margin: 0; font-size: 1.25rem; }
+
+    .price {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--amber);
+      white-space: nowrap;
+    }
+
+    .plan-sub {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .plan ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .plan li {
+      position: relative;
+      padding-left: 22px;
+    }
+    .plan li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--amber);
+      font-weight: 700;
+    }
+    .plan li strong { color: var(--text); }
+
+    .plan-foot {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--text-soft);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 32px;
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: var(--text-soft);
+      font-size: 0.88rem;
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-disclaimer {
+      margin: 0;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--text-soft);
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 44px 0 32px; }
+      .nav-links { gap: 12px; }
+    }
+  </style>
+</head>
+<body data-lang="en">
+  <header>
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html" aria-label="LocalGlow Home">
+        <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#FFF4C2" />
+          <path d="M32 10c-10.5 0-19 8.2-19 18.4 0 6.5 3.4 11.4 6.6 15.1 1.4 1.6 2.4 3.4 2.7 5.2h19.4c.3-1.8 1.3-3.6 2.7-5.2 3.2-3.7 6.6-8.6 6.6-15.1C51 18.2 42.5 10 32 10z" fill="#FFA600" />
+          <path d="M23 27c0-4.2 2.4-7.8 6-9.5" stroke="#FFF4C2" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.7" />
+          <rect x="23" y="49" width="18" height="4.5" rx="2.2" fill="#465A65" />
+          <rect x="26" y="55" width="12" height="4" rx="2" fill="#607D8B" />
+        </svg>
+        <span>Local<span class="glow-word">Glow</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features"><span class="lang-en">Features</span><span class="lang-zh">核心功能</span></a>
+        <a href="#compatibility"><span class="lang-en">Compatibility</span><span class="lang-zh">兼容性</span></a>
+        <a href="#pricing"><span class="lang-en">Free vs. Pro</span><span class="lang-zh">免费与 Pro</span></a>
+        <a href="./privacy-policy.html"><span class="lang-en">Privacy</span><span class="lang-zh">隐私政策</span></a>
+        <a href="./terms.html"><span class="lang-en">Terms</span><span class="lang-zh">服务条款</span></a>
+        <div class="lang-switch" role="group" aria-label="Language toggle">
+          <button type="button" class="lang-btn active" id="btn-en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" id="btn-zh" aria-pressed="false">中文</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-icon-wrap">
+        <div class="app-icon" aria-hidden="true">
+          <svg width="58" height="58" viewBox="0 0 64 64">
+            <defs>
+              <radialGradient id="bulbGrad" cx="46%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="#FFE169" />
+                <stop offset="55%" stop-color="#FFAE12" />
+                <stop offset="100%" stop-color="#F08700" />
+              </radialGradient>
+            </defs>
+            <path d="M32 7c-11.2 0-20 8.6-20 19.3 0 6.8 3.6 12 7 15.9 1.5 1.7 2.5 3.6 2.8 5.4h20.4c.3-1.8 1.3-3.7 2.8-5.4 3.4-3.9 7-9.1 7-15.9C52 15.6 43.2 7 32 7z" fill="url(#bulbGrad)" />
+            <path d="M21.5 25.5c.3-4.8 3-8.7 7-10.6" stroke="#FFF9DF" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.72" />
+            <rect x="22" y="49.5" width="20" height="5.2" rx="2.4" fill="#3C4E58" />
+            <rect x="25.5" y="56.2" width="13" height="4.4" rx="2" fill="#5D7480" />
+          </svg>
+        </div>
+      </div>
+
+      <div><span class="eyebrow" aria-hidden="true"></span></div>
+
+      <h1>Local<span class="glow-word">Glow</span></h1>
+
+      <p class="hero-subtitle lang-en">
+        <strong>100% Local LAN Control for Legacy Sengled Wi-Fi Bulbs</strong> — fast, private Android lighting control that keeps working even when your internet is down.
+      </p>
+      <p class="hero-subtitle lang-zh">
+        <strong>传统 Sengled Wi-Fi 灯泡 100% 纯本地局域网控制</strong>——极速、隐私优先的 Android 控灯应用，家里断网照样流畅控灯。
+      </p>
+
+      <div class="badges" aria-label="Core principles">
+        <span class="pill"><span class="dot"></span><span class="lang-en">No Cloud</span><span class="lang-zh">免云端</span></span>
+        <span class="pill"><span class="dot"></span><span class="lang-en">No Account</span><span class="lang-zh">免账号</span></span>
+        <span class="pill"><span class="dot"></span><span class="lang-en">No Ads</span><span class="lang-zh">无广告</span></span>
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#pricing">
+          <span class="lang-en">Compare Free &amp; Pro</span>
+          <span class="lang-zh">查看免费版与 Pro 对比</span>
+        </a>
+        <a class="btn btn-secondary" href="mailto:localglow69@gmail.com">
+          <span class="lang-en">Contact Support</span>
+          <span class="lang-zh">联系开发者支持</span>
+        </a>
+      </div>
+
+      <p class="pkg-note">
+        <span class="lang-en">Android Package:</span><span class="lang-zh">Android 应用包名：</span>
+        <code>io.localglow.app</code>
+      </p>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="section-head">
+        <h2>
+          <span class="lang-en">Built for Fast, Private Local Lighting</span>
+          <span class="lang-zh">专为极速、隐私的本地控灯打造</span>
+        </h2>
+        <p>
+          <span class="lang-en">Every command travels directly over your home Wi-Fi (UDP 9080) with zero cloud round-trips.</span>
+          <span class="lang-zh">所有指令均通过家庭局域网（UDP 9080）直达灯泡，无任何云端中转。</span>
+        </p>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <span class="card-tag"><span class="lang-en">Local LAN · UDP 9080</span><span class="lang-zh">纯局域网 · UDP 9080</span></span>
+          <h3><span class="lang-en">Full Bulb Control &amp; Local Pairing</span><span class="lang-zh">完整控灯与本地配网</span></h3>
+          <p class="lang-en">Power, smooth brightness, white color temperature (2200K–6500K), RGB multicolor, Blink to Locate, automatic subnet scan with MAC-based IP sync, and guided local Wi-Fi AP pairing.</p>
+          <p class="lang-zh">支持开关、亮度调节、白光色温（2200K–6500K）、RGB 彩光、闪灯定位、局域网扫描与按 MAC 自动同步 IP，以及纯本地 Wi-Fi 热点配网向导。</p>
+        </article>
+
+        <article class="card">
+          <span class="card-tag"><span class="lang-en">Free on Android</span><span class="lang-zh">安卓免费快捷控灯</span></span>
+          <h3><span class="lang-en">Everyday Quick Controls</span><span class="lang-zh">1 秒零门槛快捷控灯</span></h3>
+          <p class="lang-en">Home Screen Widgets, Android Quick Settings Tile ("LocalGlow Lights"), long-press App Icon Shortcuts, and local Tasker / MacroDroid / Automate support via <code>localglow://quick</code>.</p>
+          <p class="lang-zh">提供桌面小组件、下拉通知栏快捷磁贴、长按图标快捷方式，并支持 Tasker / MacroDroid / Automate 通过本地广播和 <code>localglow://quick</code> 深链联动。</p>
+        </article>
+
+        <article class="card">
+          <span class="card-tag"><span class="lang-en">Offline Automation</span><span class="lang-zh">纯离线自动化</span></span>
+          <h3><span class="lang-en">Schedules, Fades &amp; Solar Times</span><span class="lang-zh">定时、渐变与离线日出日落</span></h3>
+          <p class="lang-en">Fixed-time schedules and quick countdown timers in Free; unlock unlimited schedules, 1–60 minute gradual wake-up/bedtime fades, and offline NOAA sunrise &amp; sunset calculations in Pro.</p>
+          <p class="lang-zh">免费版含 2 条定时/倒计时；Pro 版解锁无限定时、1–60 分钟亮度与色温平滑唤醒/助眠渐变，以及纯离线 NOAA 天文算法日出日落定时。</p>
+        </article>
+
+        <article class="card">
+          <span class="card-tag"><span class="lang-en">Pro · Spare Phone</span><span class="lang-zh">Pro · 闲置旧手机</span></span>
+          <h3><span class="lang-en">Spare-Phone Home Hub &amp; Matter (Beta)</span><span class="lang-zh">家用中枢与实验性 Matter Bridge</span></h3>
+          <p class="lang-en">Keep an old Android phone plugged in on home Wi-Fi to run schedules 24/7 with PIN-protected local HTTP 9088 sync, plus an optional experimental built-in Matter Bridge (Beta).</p>
+          <p class="lang-zh">用旧安卓手机充当 7×24 小时本地家用中枢，通过 6 位配对码保护的局域网 HTTP 9088 双向同步，并内置可选实验性 Matter Bridge（Beta）。</p>
+        </article>
+
+        <article class="card">
+          <span class="card-tag"><span class="lang-en">Privacy First</span><span class="lang-zh">隐私优先</span></span>
+          <h3><span class="lang-en">100% On-Device Storage</span><span class="lang-zh">数据 100% 留在设备本地</span></h3>
+          <p class="lang-en">No developer servers, no analytics, no ad SDKs, and Android cloud Auto Backup is disabled (<code>allowBackup="false"</code>) so configs and Wi-Fi credentials never leave your phone.</p>
+          <p class="lang-zh">无开发者服务器、无统计追踪、无广告 SDK，并已禁用 Android 云端自动备份（<code>allowBackup="false"</code>），所有配置绝不上传离机。</p>
+        </article>
+
+        <article class="card">
+          <span class="card-tag"><span class="lang-en">Clean Design</span><span class="lang-zh">优雅体验</span></span>
+          <h3><span class="lang-en">Rooms, Favorites &amp; Dual Themes</span><span class="lang-zh">房间分组、置顶与双主题</span></h3>
+          <p class="lang-en">Organize unlimited rooms, pin favorite bulbs to Home, dim an entire room at once with the unified brightness slider (Pro), and switch between Warm Amber and Cool Slate Blue themes.</p>
+          <p class="lang-zh">支持无限房间分组与主页常用置顶，Pro 版提供房间统一亮度滑块；内置「暖光琥珀」与「清爽冷蓝」双配色，自动适配深浅色模式。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Compatibility -->
+    <section id="compatibility">
+      <div class="compat-box">
+        <div class="section-head" style="margin-bottom: 8px;">
+          <h2>
+            <span class="lang-en">Hardware Compatibility — Please Read First</span>
+            <span class="lang-zh">硬件兼容性说明（请先确认型号）</span>
+          </h2>
+          <p>
+            <span class="lang-en">LocalGlow speaks the local LAN UDP 9080 protocol used by legacy Sengled Wi-Fi bulbs.</span>
+            <span class="lang-zh">本地光专用于支持本地局域网 UDP 9080 协议的传统 Sengled Wi-Fi 灯泡。</span>
+          </p>
+        </div>
+
+        <div class="compat-grid">
+          <div class="compat-col">
+            <span class="compat-badge yes">
+              <span class="lang-en">✓ Supported</span><span class="lang-zh">✓ 支持的型号</span>
+            </span>
+            <ul class="lang-en">
+              <li><strong>Legacy Sengled Wi-Fi bulbs (non-Matter)</strong> communicating over local LAN UDP port 9080 on 2.4 GHz Wi-Fi.</li>
+              <li>Brand-new or reset legacy Sengled Wi-Fi bulbs via the built-in 100% local AP pairing wizard.</li>
+            </ul>
+            <ul class="lang-zh">
+              <li><strong>传统 Sengled Wi-Fi 灯泡（非 Matter 款）</strong>，连接 2.4 GHz Wi-Fi 并使用本地局域网 UDP 9080 协议。</li>
+              <li>新购或已重置的传统 Sengled Wi-Fi 灯泡，可通过内置纯本地热点向导直接配网。</li>
+            </ul>
+          </div>
+
+          <div class="compat-col">
+            <span class="compat-badge no">
+              <span class="lang-en">✕ Not Supported</span><span class="lang-zh">✕ 不支持的型号</span>
+            </span>
+            <ul class="lang-en">
+              <li><strong>Sengled Matter-over-Wi-Fi</strong> bulbs.</li>
+              <li><strong>Sengled Zigbee</strong> bulbs &amp; Sengled Bluetooth bulbs.</li>
+              <li>Smart bulbs or devices from other brands.</li>
+            </ul>
+            <ul class="lang-zh">
+              <li><strong>Sengled Matter-over-Wi-Fi</strong> 系列灯泡。</li>
+              <li><strong>Sengled Zigbee</strong> 灯泡与 Sengled 蓝牙灯泡。</li>
+              <li>其他品牌的智能灯泡或设备。</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="disclaimer-note lang-en">
+          Independent third-party software: LocalGlow is not affiliated with, endorsed by, or sponsored by Sengled Co., Ltd. Test your bulbs with the free tier first before purchasing Pro.
+        </p>
+        <p class="disclaimer-note lang-zh">
+          独立第三方软件声明：本地光并非 Sengled 官方应用，与 Sengled Co., Ltd. 无任何隶属、授权或合作关系。建议先使用免费版测试兼容后再决定是否升级 Pro。
+        </p>
+      </div>
+    </section>
+
+    <!-- Free vs Pro -->
+    <section id="pricing">
+      <div class="section-head">
+        <h2>
+          <span class="lang-en">Transparent Free vs. Pro Lifetime</span>
+          <span class="lang-zh">透明的免费版与 Pro 永久买断对比</span>
+        </h2>
+        <p>
+          <span class="lang-en">No subscriptions, no ads, and no account wall. Pay once on Google Play if you want unlimited bulbs and advanced automation.</span>
+          <span class="lang-zh">无订阅、无广告、免账号。按需在 Google Play 一次性买断，永久解锁无限灯泡与进阶自动化。</span>
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="plan">
+          <div class="plan-top">
+            <h3><span class="lang-en">Free</span><span class="lang-zh">免费版</span></h3>
+            <span class="price">$0</span>
+          </div>
+          <p class="plan-sub">
+            <span class="lang-en">Forever · No Ads · No Account</span>
+            <span class="lang-zh">永久免费 · 无广告 · 免账号</span>
+          </p>
+          <ul class="lang-en">
+            <li>Up to <strong>2 legacy Sengled Wi-Fi bulbs</strong> with full power, brightness, 2200K–6500K white, RGB, and Blink to Locate</li>
+            <li>Guided 100% local Wi-Fi AP pairing &amp; free re-provisioning</li>
+            <li>Automatic LAN broadcast &amp; deep subnet scan with MAC IP sync</li>
+            <li>Up to <strong>2 fixed-time schedules</strong> or quick countdown timers</li>
+            <li>Unlimited rooms, favorites, and Warm Amber / Cool Slate Blue themes</li>
+            <li>All Android Quick Controls (Widget, Quick Settings Tile, Shortcuts, <code>localglow://quick</code>)</li>
+          </ul>
+          <ul class="lang-zh">
+            <li>最多 <strong>2 盏传统 Sengled Wi-Fi 灯泡</strong>完整控制（开关、亮度、2200K–6500K 色温、RGB 彩光、闪灯定位）</li>
+            <li>纯本地 Wi-Fi 热点配网向导与免费重新配网</li>
+            <li>局域网广播与网段深度扫描，按 MAC 自动同步 IP</li>
+            <li>最多 <strong>2 条固定时间定时</strong>或快捷倒计时任务</li>
+            <li>无限房间分组、主页常用置顶及双配色主题</li>
+            <li>全部安卓快捷控灯（桌面小组件、下拉磁贴、图标快捷方式、<code>localglow://quick</code>）</li>
+          </ul>
+          <div class="plan-foot">
+            <span class="lang-en">Ideal for testing compatibility or controlling a bedroom or desk setup.</span>
+            <span class="lang-zh">适合先验证灯泡兼容性，或日常控制 1–2 盏卧室/书桌灯光。</span>
+          </div>
+        </div>
+
+        <div class="plan pro">
+          <div class="plan-top">
+            <h3><span class="lang-en">Pro Lifetime</span><span class="lang-zh">Pro 永久买断版</span></h3>
+            <span class="price">$4.99</span>
+          </div>
+          <p class="plan-sub">
+            <span class="lang-en">One-time purchase · No subscription · Google Play Billing</span>
+            <span class="lang-zh">一次买断 · 永不续费 · Google Play 结算</span>
+          </p>
+          <ul class="lang-en">
+            <li><strong>Unlimited</strong> legacy Sengled Wi-Fi bulbs across all rooms</li>
+            <li><strong>Unlimited</strong> schedules and countdown timers</li>
+            <li><strong>Gradual wake-up &amp; bedtime fades</strong> (1–60 min smooth brightness &amp; color-temp ramps)</li>
+            <li><strong>Offline NOAA sunrise &amp; sunset</strong> schedules calculated on-device</li>
+            <li><strong>Unified room brightness slider</strong> to dim every bulb in a room together</li>
+            <li><strong>Spare-Phone Home Hub Mode</strong> (24/7 schedules, PIN-protected LAN sync, plus optional experimental Matter Bridge Beta)</li>
+          </ul>
+          <ul class="lang-zh">
+            <li><strong>无限数量</strong>传统 Sengled Wi-Fi 灯泡</li>
+            <li><strong>无限数量</strong>定时与倒计时任务</li>
+            <li><strong>平滑唤醒与睡前渐暗</strong>（1–60 分钟亮度与色温平滑渐变）</li>
+            <li><strong>纯离线 NOAA 日出/日落定时</strong>，无需云端服务器</li>
+            <li><strong>房间统一亮度滑块</strong>，一键同步调节整间屋灯光</li>
+            <li><strong>闲置手机家用中枢模式</strong>（7×24 小时定时、配对码保护局域网同步，含可选实验性 Matter Bridge Beta）</li>
+          </ul>
+          <div class="plan-foot">
+            <span class="lang-en">Product ID: <code>localglow_pro_lifetime</code> · Restorable on eligible devices signed into the same Google account.</span>
+            <span class="lang-zh">商品 ID：<code>localglow_pro_lifetime</code> · 绑定您的 Google 账号，兼容设备可免费恢复权益。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-row">
+        <div>
+          <strong style="color: var(--text);">LocalGlow</strong> · <code>io.localglow.app</code>
+        </div>
+        <div class="footer-links">
+          <a href="./privacy-policy.html"><span class="lang-en">Privacy Policy</span><span class="lang-zh">隐私政策</span></a>
+          <a href="./terms.html"><span class="lang-en">Terms of Service</span><span class="lang-zh">服务条款</span></a>
+          <a href="mailto:localglow69@gmail.com">localglow69@gmail.com</a>
+        </div>
+      </div>
+      <p class="footer-disclaimer lang-en">
+        LocalGlow is an independent third-party local LAN lighting controller and is not affiliated with, endorsed by, or sponsored by Sengled Co., Ltd. Sengled and other brand names are trademarks of their respective owners. Built-in Matter Bridge is an optional experimental (Beta) feature using uncertified CSA test IDs.
+      </p>
+      <p class="footer-disclaimer lang-zh">
+        本地光（LocalGlow）是一款独立第三方局域网控灯工具，与 Sengled Co., Ltd. 无任何隶属、授权或赞助关系。Sengled 及其他品牌名称均为其各自所有者的商标。内置 Matter Bridge 为可选实验性（Beta）功能，使用未认证的 CSA 测试 ID。
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var body = document.body;
+      var btnEn = document.getElementById("btn-en");
+      var btnZh = document.getElementById("btn-zh");
+
+      function setLang(lang) {
+        var isZh = lang === "zh";
+        body.setAttribute("data-lang", isZh ? "zh" : "en");
+        document.documentElement.lang = isZh ? "zh-CN" : "en";
+        btnEn.classList.toggle("active", !isZh);
+        btnZh.classList.toggle("active", isZh);
+        btnEn.setAttribute("aria-pressed", String(!isZh));
+        btnZh.setAttribute("aria-pressed", String(isZh));
+      }
+
+      btnEn.addEventListener("click", function () { setLang("en"); });
+      btnZh.addEventListener("click", function () { setLang("zh"); });
+    })();
+  </script>
+</body>
+</html>

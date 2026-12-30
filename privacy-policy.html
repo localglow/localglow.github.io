@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalGlow Privacy Policy / 隐私政策</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 20px; line-height: 1.65; color: #1f2937; }
+    h1, h2 { color: #111827; }
+    hr { border: none; border-top: 1px solid #e5e7eb; margin: 36px 0; }
+    .meta { color: #6b7280; font-size: 0.9rem; }
+    .top-nav { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding-bottom: 14px; margin-bottom: 24px; border-bottom: 1px solid #e5e7eb; font-size: 0.92rem; }
+    .top-nav a { color: #374151; text-decoration: none; }
+    .top-nav a:hover { color: #111827; text-decoration: underline; }
+    .top-nav a.active { color: #111827; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav" aria-label="Site navigation">
+    <a href="./index.html">Home</a>
+    <a href="./privacy-policy.html" class="active" aria-current="page">Privacy Policy</a>
+    <a href="./terms.html">Terms of Service</a>
+  </nav>
+
+  <h1>LocalGlow Privacy Policy</h1>
+  <p class="meta">Package: <code>io.localglow.app</code> · Effective Date: 2026-12-30</p>
+
+  <h2>1. Summary</h2>
+  <p>LocalGlow is a 100% local-network smart bulb controller. We do not operate cloud servers, we do not require accounts, we do not display ads, and we do not collect, transmit, or sell personal data.</p>
+
+  <h2>2. Data Stored Locally on Your Device</h2>
+  <ul>
+    <li><strong>Bulb &amp; room configuration:</strong> Bulb names, local LAN IP addresses, MAC addresses, room assignments, favorites, and schedules are stored strictly inside the app's private local storage on your phone.</li>
+    <li><strong>Optional Wi-Fi credentials:</strong> When you use the local AP pairing wizard, your home 2.4 GHz Wi-Fi SSID and password are stored locally in Android private no-backup storage solely to autofill future pairings and are transmitted only over your local Wi-Fi directly to the bulb's hotspot.</li>
+    <li><strong>Optional home coordinates:</strong> If you enable offline sunrise/sunset schedules, your approximate latitude/longitude is stored only on your device to compute daily solar times offline via the NOAA astronomical formula. It is never uploaded.</li>
+    <li><strong>Home Hub LAN sync (optional Pro feature):</strong> Hub pairing PINs, linked Hub IP/port, and sync metadata are stored locally on your device. When syncing between your primary phone and spare Home Hub phone, configurations and live bulb states are transferred over PIN-protected local HTTP (port 9088) strictly within your local home Wi-Fi / LAN. Cleartext HTTP is strictly limited to your local home LAN and is never sent to internet servers.</li>
+    <li><strong>Embedded Matter Bridge (optional experimental feature):</strong> When you enable the built-in Matter Bridge on your Hub phone, Matter commissioning fabrics and credentials (<code>matter_kv</code>) are stored strictly locally on the Hub phone. The bridge advertises only over local LAN mDNS (UDP port 5540) to enable optional experimental integration with local Matter controllers (such as Apple Home, Alexa, Home Assistant, or Google Home / Nest) over your local LAN.</li>
+    <li><strong>No cloud auto-backup:</strong> Android cloud Auto Backup is explicitly disabled (<code>android:allowBackup="false"</code>), ensuring all locally stored configurations, home coordinates, Wi-Fi credentials, Hub PINs, and Matter fabrics remain strictly on-device and are never silently uploaded to Google cloud backup.</li>
+  </ul>
+
+  <h2>3. Permissions Explained</h2>
+  <ul>
+    <li><strong>Local Network / Wi-Fi / Multicast:</strong> Discover and control compatible Wi-Fi bulbs over local UDP (port 9080), pair new bulbs via their temporary local setup hotspot, and perform local LAN mDNS discovery/advertisement for Home Hub sync (local HTTP port 9088) and the optional Matter Bridge (UDP port 5540).</li>
+    <li><strong>Location (optional, on-device only):</strong> Required by Android to read your current Wi-Fi SSID during pairing, and optionally used once on-device to calculate offline sunrise/sunset times.</li>
+    <li><strong>Exact Alarms &amp; Foreground Service (Special Use):</strong> Run user-configured schedules, smooth brightness/color-temperature fades, and the optional Pro spare-phone Home Hub (PIN-protected local LAN sync, optional Matter Bridge, and 24/7 schedule execution) reliably on-device without a cloud server.</li>
+    <li><strong>Notifications (Android 13+):</strong> Display live progress and a "Stop" button while a gradual fade schedule or Home Hub is running.</li>
+  </ul>
+
+  <h2>4. In-App Purchases</h2>
+  <p>Optional one-time Pro upgrades (<code>localglow_pro_lifetime</code>) are processed exclusively by Google Play Billing. LocalGlow never sees or stores your payment details.</p>
+
+  <h2>5. Contact</h2>
+  <p>For privacy questions or support, please email the developer at <a href="mailto:localglow69@gmail.com">localglow69@gmail.com</a>.</p>
+
+  <hr />
+
+  <h1>本地光（LocalGlow）隐私政策</h1>
+  <p class="meta">应用包名：<code>io.localglow.app</code> · 生效日期：2026-12-30</p>
+
+  <h2>1. 概述</h2>
+  <p>「本地光（LocalGlow）」是一款纯局域网本地智能灯泡控制应用。我们不运行任何云端服务器，不要求注册账号，无广告，也不收集、上传或出售您的任何个人数据。</p>
+
+  <h2>2. 仅保存在您设备本地的数据</h2>
+  <ul>
+    <li><strong>灯泡与房间配置：</strong>灯泡名称、局域网 IP、MAC 地址、房间分组、常用置顶及定时任务均仅保存在本机应用私有目录中。</li>
+    <li><strong>家庭 Wi-Fi 信息（可选）：</strong>使用纯本地配网向导时，家庭 2.4GHz Wi-Fi 名称与密码仅保存在本机私有无备份存储以便下次配网自动填充，仅通过本地局域网直发给待配网灯泡。</li>
+    <li><strong>家庭经纬度（可选）：</strong>启用离线日出/日落定时时，经纬度仅保存在本机，用于离线天文公式计算每日日出日落时间，绝不上传网络。</li>
+    <li><strong>家庭中枢局域网同步（可选 Pro 功能）：</strong>6 位同步配对码、已关联中枢 IP/端口及同步状态仅保存在本机。主力手机与闲置中枢手机之间通过带配对码校验的本地 HTTP（端口 9088）同步灯泡、房间、定时与状态；明文 HTTP 严格仅限于您家庭 Wi-Fi / 局域网内部使用，绝不发往任何互联网服务器。</li>
+    <li><strong>内置 Matter Bridge（可选实验性功能）：</strong>在闲置中枢手机开启内置 Matter Bridge 时，Matter 配网凭证与已配对的 Fabric 数据（<code>matter_kv</code>）仅保存在该中枢手机本地，并仅通过家庭局域网 mDNS 与 UDP 5540 广播，用于在本地局域网内与 Apple 家庭、Alexa、Home Assistant 或 Google Home / Nest 等 Matter 控制器进行可选实验性集成。</li>
+    <li><strong>关闭云端自动备份：</strong>本应用已显式禁用 Android 系统云端自动备份（<code>android:allowBackup="false"</code>），所有本地保存的配置、经纬度、Wi-Fi 凭证、中枢配对码与 Matter 凭证均仅留在您的设备本地，绝不会静默上传至云端备份。</li>
+  </ul>
+
+  <h2>3. 权限用途说明</h2>
+  <ul>
+    <li><strong>局域网 / Wi-Fi / 组播权限：</strong>通过本地 UDP 9080 发现并控制兼容 Wi-Fi 灯泡、在配网时临时连接灯泡热点，以及用于家庭中枢局域网同步（本地 HTTP 9088 与 mDNS）及可选内置 Matter Bridge（UDP 5540 与 mDNS）的本地发现与广播。</li>
+    <li><strong>定位权限（可选，仅限本地）：</strong>Android 系统读取当前 Wi-Fi 名称所需，或用于一键获取本机经纬度以离线计算日出日落。</li>
+    <li><strong>精确闹钟与前台服务：</strong>在无云端服务器的前提下，按用户设定的时间准点开关灯、执行平滑亮度/色温渐变，以及稳定运行可选的闲置手机家庭中枢（局域网同步、可选 Matter Bridge 与 24 小时定时守护）。</li>
+    <li><strong>通知权限（Android 13+）：</strong>在渐变定时或家庭中枢运行期间展示进度状态及快捷停止按钮。</li>
+  </ul>
+
+  <h2>4. 应用内购买</h2>
+  <p>可选的永久买断 Pro 升级（<code>localglow_pro_lifetime</code>）完全由 Google Play 结算系统处理，本应用不会获取或保存您的任何支付信息。</p>
+
+  <h2>5. 联系方式</h2>
+  <p>如有隐私相关问题或使用反馈，请发送邮件至开发者支持邮箱：<a href="mailto:localglow69@gmail.com">localglow69@gmail.com</a>。</p>
+</body>
+</html>
